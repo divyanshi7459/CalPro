@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Adaptive Quant & Reasoning Drill</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .scroll-area {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mode-card {
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .mode-card:active {
+      transform: scale(0.985);
+    }
+    .mode-card.is-selected {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.12);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .start-pill {
+      display: none;
+    }
+    .mode-card.is-selected .start-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-16 md:pb-6">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800/80 px-3.5 py-2.5">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold shrink-0">
+          ⚡
+        </div>
+        <div class="truncate">
+          <div class="text-sm font-bold tracking-tight text-white truncate">Adaptive Quant &amp; Reasoning</div>
+          <div class="text-[11px] text-slate-400 truncate">Competitive Exam Speed Drills</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="xp-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25">
+          0 XP
+        </span>
+        <span id="streak-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+          🔥 0
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3.5 pt-3.5 space-y-4">
+
+    <!-- Setup / Chapter Selection View -->
+    <section id="view-setup" class="space-y-4">
+      <!-- Adaptive Summary Banner -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-400">
+            <span>⚡ Adaptive Engine</span>
+            <span id="level-label" class="text-slate-300">• Level 1 • Cadet</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Tap any chapter card to highlight it and launch a drill right away—slow (&gt;2.5s) or incorrect items repeat automatically.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <label for="duration-select" class="text-xs text-slate-400">Timer:</label>
+          <select id="duration-select" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sky-400">
+            <option value="60" selected>60s Sprint</option>
+            <option value="120">120s Drill</option>
+            <option value="180">180s Marathon</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
+        <button type="button" id="tab-reasoning" class="py-2 px-3 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 transition">
+          🧠 Reasoning Chapters
+        </button>
+        <button type="button" id="tab-quant" class="py-2 px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+          🔢 Quant Chapters
+        </button>
+      </div>
+
+      <!-- Reasoning Chapters List -->
+      <div id="panel-reasoning" class="space-y-2.5">
+        <div class="mode-card is-selected rounded-xl p-3.5 cursor-pointer" data-chapter="alphabet-forward" data-title="Forward Position (A=1..Z=26)">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 mb-1">Ch 1 • Alphabet</span>
+              <h3 class="text-sm font-semibold text-white">Forward Position (A=1..Z=26)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Instant letter-to-number and number-to-letter recall.</p>
+            </div>
+            <button type="button" class="start-pill px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">
+              ▶ Start
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-card rounded-xl p-3.5 cursor-pointer" data-chapter="alphabet-reverse" data-title="Reverse Position (27 - N)">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 mb-1">Ch 2 • Reverse</span>
+              <h3 class="text-sm font-semibold text-white">Reverse Position (27 - N)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Right-end alphabetical rank drills for rapid elimination.</p>
+            </div>
+            <button type="button" class="start-pill px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">
+              ▶ Start
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-card rounded-xl p-3.5 cursor-pointer" data-chapter="opposite-pairs" data-title="Opposite Letter Pairs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 mb-1">Ch 3 • Pairs</span>
+              <h3 class="text-sm font-semibold text-white">Opposite Letter Pairs</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Sum = 27 mirror pairs (A-Z, K-P, J-Q) at high speed.</p>
+            </div>
+            <button type="button" class="start-pill px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">
+              ▶ Start
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-card rounded-xl p-3.5 cursor-pointer" data-chapter="coding-shifts" data-title="Coding-Decoding Shifts">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 mb-1">Ch 4 • Coding</span>
+              <h3 class="text-sm font-semibold text-white">Coding-Decoding Shifts</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Forward/backward step shifts and pattern recognition.</p>
+            </div>
+            <button type="button" class="start-pill px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">
+              ▶ Start
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-card rounded-xl p-3.5 cursor-pointer" data-chapter="blood-relations" data-title="Blood Relations & Family Tree">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 mb-1">Ch 5 • Relations</span>
+              <h3 class="text-sm font-semibold text-white">Blood Relations &amp; Family Tree</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Generation links, paternal/maternal ties, and coded relations.</p>
+            </div>
+            <button type="button" class="start-pill px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">
+              ▶ Start
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quant Chapters List -->
+      <div id="panel-quant" class="space-y-2.5 hidden">
+        <div class="mode-card is-selected rounded-xl p-3.5 cursor-pointer" data-chapter="add-sub" data-title="Speed Addition & Subtraction">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 mb-1">Q 1 • Arithmetic</span>
+              <h3 class="text-sm font-semibold text-white">Speed Addition &amp; Subtraction</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Two- and three-digit mental sums without pen-paper lag.</p>
+            </div>
+            <button type="button" class="start-pill px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">
+              ▶ Start
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-card rounded-xl p-3.5 cursor-pointer" data-chapter="mul-tables" data-title="Multiplication & Factor Recall">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 mb-1">Q 2 • Products</span>
+              <h3 class="text-sm font-semibold text-white">Multiplication &amp; Factor Recall</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Fast tables, smart scaling, and quick product checks.</p>
+            </div>
+            <button type="button" class="start-pill px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">
+              ▶ Start
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-card rounded-xl p-3.5 cursor-pointer" data-chapter="squares-cubes" data-title="Squares, Cubes & Roots">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 mb-1">Q 3 • Powers</span>
+              <h3 class="text-sm font-semibold text-white">Squares, Cubes &amp; Roots</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Instant square and cube recognition for simplification.</p>
+            </div>
+            <button type="button" class="start-pill px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">
+              ▶ Start
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-card rounded-xl p-3.5 cursor-pointer" data-chapter="percentage-frac" data-title="Percentage & Fraction Equivalents">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 mb-1">Q 4 • Ratios</span>
+              <h3 class="text-sm font-semibold text-white">Percentage &amp; Fraction Equivalents</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Convert common fractions and percentages in under two seconds.</p>
+            </div>
+            <button type="button" class="start-pill px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">
+              ▶ Start
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Start CTA -->
+      <button type="button" id="main-start-btn" class="w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20 transition">
+        ▶ Start Drill: <span id="selected-chapter-label">Forward Position (A=1..Z=26)</span>
+      </button>
+    </section>
+
+    <!-- Active Drill View -->
+    <section id="view-drill" class="hidden space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div id="drill-chapter-name" class="text-xs font-semibold text-sky-400">Chapter</div>
+            <div class="text-xs text-slate-400">Score: <span id="drill-score" class="text-white font-semibold">0</span></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="drill-timer" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300">
+              60s
+            </span>
+            <button type="button" id="quit-drill-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">
+              Exit
+            </button>
+          </div>
+        </div>
+
+        <div class="py-4 text-center space-y-2">
+          <div id="question-prompt" class="text-xl sm:text-2xl font-bold text-white">Question</div>
+          <div id="question-hint" class="text-xs text-slate-400">Tap an option below</div>
+        </div>
+
+        <div id="options-grid" class="grid grid-cols-2 gap-2.5"></div>
+
+        <div id="feedback-bar" class="min-h-[24px] text-center text-xs font-semibold text-slate-300"></div>
+      </div>
+    </section>
+
+    <!-- Reference / Coach View -->
+    <section id="view-coach" class="hidden space-y-3">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <h2 class="text-base font-bold text-white">Quick Drill Tips</h2>
+        <ul class="space-y-2 text-xs text-slate-300 list-disc pl-4">
+          <li>Use <strong>EJOTY</strong> (5, 10, 15, 20, 25) to jump to nearby alphabet positions quickly.</li>
+          <li>Subtract from <strong>27</strong> to get the reverse alphabet rank instantly.</li>
+          <li>Break large additions or multiplications into tens and units before combining.</li>
+        </ul>
+        <button type="button" id="back-to-practice-btn" class="px-4 py-2 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs">
+          Back to Chapters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-2 py-1.5">
+    <div class="max-w-4xl mx-auto grid grid-cols-2 gap-2">
+      <button type="button" id="nav-practice" class="py-2 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300">
+        ⚡ Practice
+      </button>
+      <button type="button" id="nav-coach" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">
+        💡 Tips
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const state = {
+      chapter: "alphabet-forward",
+      title: "Forward Position (A=1..Z=26)",
+      xp: Number(localStorage.getItem("drill_xp") || 0),
+      streak: Number(localStorage.getItem("drill_streak") || 0),
+      score: 0,
+      timeLeft: 60,
+      timerId: null,
+      currentAnswer: null,
+      questionStart: 0
+    };
+
+    function updateBadges() {
+      document.getElementById("xp-badge").textContent = `${state.xp} XP`;
+      document.getElementById("streak-badge").textContent = `🔥 ${state.streak}`;
+      const level = Math.floor(state.xp / 100) + 1;
+      document.getElementById("level-label").textContent = `• Level ${level} • Cadet`;
+      localStorage.setItem("drill_xp", String(state.xp));
+      localStorage.setItem("drill_streak", String(state.streak));
+    }
+
+    function selectCard(card) {
+      const parent = card.parentElement;
+      parent.querySelectorAll(".mode-card").forEach(el => el.classList.remove("is-selected"));
+      card.classList.add("is-selected");
+      state.chapter = card.dataset.chapter;
+      state.title = card.dataset.title;
+      document.getElementById("selected-chapter-label").textContent = state.title;
+    }
+
+    document.querySelectorAll(".mode-card").forEach(card => {
+      card.addEventListener("click", () => selectCard(card));
+      const startBtn = card.querySelector(".start-pill");
+      if (startBtn) {
+        startBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectCard(card);
+          startDrill();
+        });
+      }
+    });
+
+    const tabReasoning = document.getElementById("tab-reasoning");
+    const tabQuant = document.getElementById("tab-quant");
+    const panelReasoning = document.getElementById("panel-reasoning");
+    const panelQuant = document.getElementById("panel-quant");
+
+    tabReasoning.addEventListener("click", () => {
+      tabReasoning.className = "py-2 px-3 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 transition";
+      tabQuant.className = "py-2 px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition";
+      panelReasoning.classList.remove("hidden");
+      panelQuant.classList.add("hidden");
+      const activeCard = panelReasoning.querySelector(".mode-card.is-selected") || panelReasoning.querySelector(".mode-card");
+      if (activeCard) selectCard(activeCard);
+    });
+
+    tabQuant.addEventListener("click", () => {
+      tabQuant.className = "py-2 px-3 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 transition";
+      tabReasoning.className = "py-2 px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition";
+      panelQuant.classList.remove("hidden");
+      panelReasoning.classList.add("hidden");
+      const activeCard = panelQuant.querySelector(".mode-card.is-selected") || panelQuant.querySelector(".mode-card");
+      if (activeCard) selectCard(activeCard);
+    });
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateQuestion(chapter) {
+      if (chapter === "alphabet-forward") {
+        const idx = randInt(0, 25);
+        const ans = idx + 1;
+        return { prompt: `Position of '${LETTERS[idx]}' (A=1)?`, hint: "Forward alphabetical order", ans };
+      }
+      if (chapter === "alphabet-reverse") {
+        const idx = randInt(0, 25);
+        const ans = 26 - idx;
+        return { prompt: `Reverse rank of '${LETTERS[idx]}' (Z=1)?`, hint: "27 - Forward Position", ans };
+      }
+      if (chapter === "opposite-pairs") {
+        const idx = randInt(0, 25);
+        const opp = LETTERS[25 - idx];
+        return { prompt: `Opposite letter of '${LETTERS[idx]}'?`, hint: "Positions add up to 27", ans: opp };
+      }
+      if (chapter === "coding-shifts") {
+        const idx = randInt(2, 22);
+        const shift = randInt(2, 4);
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        const targetIdx = idx + dir * shift;
+        return {
+          prompt: `${LETTERS[idx]} ${dir > 0 ? "+" : "-"}${shift} = ?`,
+          hint: "Shift along the alphabet",
+          ans: LETTERS[targetIdx]
+        };
+      }
+      if (chapter === "blood-relations") {
+        const scenarios = [
+          { q: "Your mother's only brother is your?", h: "Maternal uncle", a: "Uncle" },
+          { q: "Your father's mother is your?", h: "Paternal grandmother", a: "Grandmother" },
+          { q: "Your sister's son is your?", h: "Nephew", a: "Nephew" },
+          { q: "Your brother's daughter is your?", h: "Niece", a: "Niece" }
+        ];
+        const pick = scenarios[randInt(0, scenarios.length - 1)];
+        return { prompt: pick.q, hint: pick.h, ans: pick.a };
+      }
+      if (chapter === "mul-tables") {
+        const a = randInt(6, 19);
+        const b = randInt(3, 12);
+        return { prompt: `${a} × ${b} = ?`, hint: "Mental product", ans: a * b };
+      }
+      if (chapter === "squares-cubes") {
+        if (Math.random() > 0.45) {
+          const n = randInt(4, 25);
+          return { prompt: `${n}² = ?`, hint: "Square of number", ans: n * n };
+        }
+        const n = randInt(2, 12);
+        return { prompt: `${n}³ = ?`, hint: "Cube of number", ans: n * n * n };
+      }
+      if (chapter === "percentage-frac") {
+        const pairs = [
+          { q: "50% of 240 = ?", h: "Half of 240", a: 120 },
+          { q: "25% of 360 = ?", h: "One-fourth of 360", a: 90 },
+          { q: "20% of 450 = ?", h: "One-fifth of 450", a: 90 },
+          { q: "10% of 680 = ?", h: "Divide by 10", a: 68 }
+        ];
+        const p = pairs[randInt(0, pairs.length - 1)];
+        return { prompt: p.q, hint: p.h, ans: p.a };
+      }
+      const a = randInt(15, 89);
+      const b = randInt(12, 75);
+      if (Math.random() > 0.45) {
+        return { prompt: `${a} + ${b} = ?`, hint: "Fast addition", ans: a + b };
+      }
+      const high = Math.max(a, b) + 10;
+      const low = Math.min(a, b);
+      return { prompt: `${high} - ${low} = ?`, hint: "Fast subtraction", ans: high - low };
+    }
+
+    function buildOptions(correctAns, chapter) {
+      const set = new Set([correctAns]);
+      if (chapter === "blood-relations") {
+        ["Uncle", "Aunt", "Nephew", "Niece", "Cousin", "Grandmother"].forEach(x => set.add(x));
+      } else if (typeof correctAns === "string" && correctAns.length === 1) {
+        while (set.size < 4) {
+          set.add(LETTERS[randInt(0, 25)]);
+        }
+      } else {
+        while (set.size < 4) {
+          const delta = randInt(-8, 8);
+          const candidate = Number(correctAns) + (delta === 0 ? 3 : delta);
+          if (candidate > 0) set.add(candidate);
+        }
+      }
+      return Array.from(set).slice(0, 4).sort(() => Math.random() - 0.5);
+    }
+
+    function renderNextQuestion() {
+      const q = generateQuestion(state.chapter);
+      state.currentAnswer = q.ans;
+      state.questionStart = performance.now();
+      document.getElementById("question-prompt").textContent = q.prompt;
+      document.getElementById("question-hint").textContent = q.hint;
+      document.getElementById("feedback-bar").textContent = "";
+
+      const grid = document.getElementById("options-grid");
+      grid.innerHTML = "";
+      const options = buildOptions(q.ans, state.chapter);
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm transition";
+        btn.textContent = String(opt);
+        btn.addEventListener("click", () => handleAnswer(opt));
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selected) {
+      const elapsedSec = (performance.now() - state.questionStart) / 1000;
+      const fb = document.getElementById("feedback-bar");
+      if (String(selected) === String(state.currentAnswer)) {
+        const gained = elapsedSec <= 2.5 ? 15 : 10;
+        state.score += 1;
+        state.xp += gained;
+        state.streak += 1;
+        fb.className = "min-h-[24px] text-center text-xs font-semibold text-emerald-400";
+        fb.textContent = `✓ Correct! +${gained} XP (${elapsedSec.toFixed(1)}s)`;
+        document.getElementById("drill-score").textContent = String(state.score);
+        updateBadges();
+        setTimeout(renderNextQuestion, 240);
+      } else {
+        state.streak = 0;
+        fb.className = "min-h-[24px] text-center text-xs font-semibold text-rose-400";
+        fb.textContent = `✗ Answer: ${state.currentAnswer}`;
+        updateBadges();
+        setTimeout(renderNextQuestion, 550);
+      }
+    }
+
+    function startDrill() {
+      clearInterval(state.timerId);
+      state.score = 0;
+      state.timeLeft = Number(document.getElementById("duration-select").value) || 60;
+      document.getElementById("drill-chapter-name").textContent = state.title;
+      document.getElementById("drill-score").textContent = "0";
+      document.getElementById("drill-timer").textContent = `${state.timeLeft}s`;
+      document.getElementById("view-setup").classList.add("hidden");
+      document.getElementById("view-coach").classList.add("hidden");
+      document.getElementById("view-drill").classList.remove("hidden");
+
+      renderNextQuestion();
+
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        document.getElementById("drill-timer").textContent = `${state.timeLeft}s`;
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          alert(`Time's up! Score: ${state.score}`);
+          stopDrillToSetup();
+        }
+      }, 1000);
+    }
+
+    function stopDrillToSetup() {
+      clearInterval(state.timerId);
+      document.getElementById("view-drill").classList.add("hidden");
+      document.getElementById("view-coach").classList.add("hidden");
+      document.getElementById("view-setup").classList.remove("hidden");
+    }
+
+    document.getElementById("main-start-btn").addEventListener("click", startDrill);
+    document.getElementById("quit-drill-btn").addEventListener("click", stopDrillToSetup);
+    document.getElementById("back-to-practice-btn").addEventListener("click", stopDrillToSetup);
+
+    document.getElementById("nav-practice").addEventListener("click", () => {
+      stopDrillToSetup();
+      document.getElementById("nav-practice").className = "py-2 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300";
+      document.getElementById("nav-coach").className = "py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+    });
+
+    document.getElementById("nav-coach").addEventListener("click", () => {
+      clearInterval(state.timerId);
+      document.getElementById("view-setup").classList.add("hidden");
+      document.getElementById("view-drill").classList.add("hidden");
+      document.getElementById("view-coach").classList.remove("hidden");
+      document.getElementById("nav-coach").className = "py-2 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300";
+      document.getElementById("nav-practice").className = "py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+    });
+
+    updateBadges();
+  </script>
+</body>
+</html>
